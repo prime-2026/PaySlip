@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrimeEdge Payslip Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body id="body" class="bg-light">
+    
+    <!-- Login Page -->
+    <div id="loginPage" class="center-screen">
+        <div class="login-card">
+            <img src="https://www.primeedge.in/images/logo.png" class="logo mb-4">
+            <h3 class="mb-4">PrimeEdge Admin Login</h3>
+            <div class="mb-3">
+                <input type="text" id="username" class="form-control" placeholder="Username">
+            </div>
+            <div class="mb-3">
+                <input type="password" id="password" class="form-control" placeholder="Password">
+            </div>
+            <button class="btn btn-primary w-100 mb-3" onclick="login()">Login</button>
+            <p id="loginError" class="text-danger mt-2"></p>
+            <div class="text-muted small">
+                <!-- <i class="fas fa-info-circle me-1"></i>
+                Use: admin / admin123 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardPage" style="display:none;">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container-fluid">
+                <img src="https://www.primeedge.in/images/logo.png" class="nav-logo me-2">
+                <a class="navbar-brand" href="#">
+                    <span class="fw-bold">PrimeEdge</span> <span class="text-muted">Dashboard</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" onclick="showSection('payslipSection')">
+                                <i class="fas fa-file-invoice-dollar me-1"></i> Payslips
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showSection('attendanceSection')">
+                                <i class="fas fa-calendar-check me-1"></i> Attendance
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="https://www.calculator.net/" target="_blank">
+                                <i class="fas fa-calculator me-1"></i> Calculator
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="navbar-nav">
+                        <button class="btn btn-outline-light me-2" onclick="toggleDarkMode()">
+                            <i class="fas fa-moon me-1"></i> Dark Mode
+                        </button>
+                        <button class="btn btn-outline-danger" onclick="logout()">
+                            <i class="fas fa-sign-out-alt me-1"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="container-fluid p-4">
+            <!-- Stats Cards -->
+            <div class="row mb-4 stats-row">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-primary">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalEmployees">0</h3>
+                            <p>Total Employees</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-success">
+                            <i class="fas fa-paper-plane"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="payslipsSent">0</h3>
+                            <p>Payslips Sent</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-warning">
+                            <i class="fas fa-file-import"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalSalary">0</h3>
+                            <p>Total Salary</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-info">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="currentMonth">July 2025</h3>
+                            <p>Current Month</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payslip Section -->
+            <div id="payslipSection" class="card-bg">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="mb-0">
+                        <i class="fas fa-file-invoice-dollar me-2"></i> Payslip Management
+                    </h3>
+                    <div class="btn-group">
+                        <button class="btn btn-outline-primary" onclick="refreshData()">
+                            <i class="fas fa-sync-alt me-1"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Action Bar -->
+                <div class="row align-items-center mb-4">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <input type="text" id="searchInput" class="form-control" 
+                                   placeholder="Search by name, email, or ID..." 
+                                   onkeyup="searchEmployee()">
+                        </div>
+                    </div>
+                    <div class="col-md-6 d-flex justify-content-end gap-2">
+                        <input type="file" id="importInput" accept=".csv" style="display:none;" 
+                               onchange="importCSV(event)">
+                        <button class="btn btn-primary" onclick="document.getElementById('importInput').click()">
+                            <i class="fas fa-file-import me-1"></i> Import CSV
+                        </button>
+                        <button class="btn btn-success" onclick="exportCSV()">
+                            <i class="fas fa-file-export me-1"></i> Export CSV
+                        </button>
+                        <button class="btn btn-danger" onclick="sendAllPayslips()" id="sendAllBtn">
+                            <i class="fas fa-paper-plane me-1"></i> Send All
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Loader -->
+                <div id="loader" class="loader" style="display:none;"></div>
+
+                <!-- Employees Table -->
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered bg-white shadow-sm" id="employeeTable">
+                        <thead class="table-primary">
+                            <tr>
+                                <th><i class="fas fa-user me-1"></i> Name</th>
+                                <th><i class="fas fa-envelope me-1"></i> Email</th>
+                                <th><i class="fas fa-phone me-1"></i> Phone</th>
+                                <th><i class="fas fa-suitcase me-1"></i> Designation</th>
+                                <th><i class="fas fa-money-bill me-1"></i> Net Pay</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employee-table"></tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="text-center py-5" style="display: none;">
+                    <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">No Employees Found</h4>
+                    <p class="text-muted">Import a CSV file or add employees to get started.</p>
+                    <button class="btn btn-primary" onclick="document.getElementById('importInput').click()">
+                        <i class="fas fa-file-import me-1"></i> Import CSV
+                    </button>
+                </div>
+
+                <!-- Toast Container -->
+                <div id="toastContainer" class="toast-container position-fixed top-0 end-0 p-3"></div>
+            </div>
+
+            <!-- Attendance Section -->
+            <div id="attendanceSection" class="card-bg" style="display:none;">
+                <h3 class="mb-4">
+                    <i class="fas fa-calendar-check me-2"></i> Attendance Management
+                </h3>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Attendance management feature is under development. Coming soon!
+                </div>
+                <div class="text-center py-5">
+                    <i class="fas fa-calendar-alt fa-5x text-muted mb-4"></i>
+                    <h4 class="text-muted">Coming Soon</h4>
+                    <p class="text-muted">We're working on bringing you advanced attendance tracking features.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payslip Modal -->
+    <div class="modal fade" id="employeeModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="modalName"></h5>
+                    <div>
+                        <button onclick="downloadPDF()" class="btn btn-light btn-sm me-2">
+                            <i class="fas fa-download me-1"></i> Download PDF
+                        </button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                </div>
+                <div class="modal-body" id="payslip-content"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i> Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
